@@ -1,11 +1,10 @@
 # server/seed.py
-# from flask_bcrypt import Bcrypt
-
 from app import app
+from flask_bcrypt import Bcrypt
 from models import db
 from models.user import User
 
-# bcrypt = Bcrypt()
+bcrypt = Bcrypt()
 
 with app.app_context():
     print("Clearing old database innit...")
@@ -16,13 +15,13 @@ with app.app_context():
         User(
             name="Alice",
             email="alice@test.com",
-            # password_hash=bcrypt.generate_password_hash("password123").decode("utf-8"),
+            password_hash=bcrypt.generate_password_hash("password123").decode("utf-8"),
             image_url=None,
         ),
         User(
             name="Bob",
             email="bob@test.com",
-            # password_hash=bcrypt.generate_password_hash("password123").decode("utf-8"),
+            password_hash=bcrypt.generate_password_hash("password123").decode("utf-8"),
             image_url=None,
         ),
     ]

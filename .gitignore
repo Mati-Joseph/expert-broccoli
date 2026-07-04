@@ -1,8 +1,33 @@
+# Virtual environments
 .venv/
-*.db
-instance/
-__pycache__/
-*.pyc
+venv/
+
+# Environment variables
 .env
-.vscode/
+.flaskenv
+server/.env
+server/.flaskenv
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database files
+*.db
+*.sqlite
+*.sqlite3
+
+# Flask instance folder
+instance/
+
+# Flask-Migrate
 migrations/
+
+# IDEs
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db

@@ -1,6 +1,6 @@
 from flask import Blueprint, request
 from flask_bcrypt import Bcrypt
-from flask_jwt_extended import create_access_token, jwt_required
+from flask_jwt_extended import create_access_token, create_refresh_token, jwt_required
 from flask_restful import Api, Resource
 from models import db
 from models.user import User as UserModel
@@ -56,7 +56,13 @@ class Register(Resource):
         db.session.commit()
 
         access_token = create_access_token(identity=str(user.id))
-        return {"user": user.to_dict(), "access_token": access_token}, 201
+        refresh_token = create_refresh_token(identity=str(user.id))
+
+        return {
+            "user": user.to_dict(),
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+        }, 201
 
 
 class Login(Resource):
@@ -73,7 +79,13 @@ class Login(Resource):
             return {"error": "invalid credentials"}, 401
 
         access_token = create_access_token(identity=str(user.id))
-        return {"user": user.to_dict(), "access_token": access_token}, 200
+        refresh_token = create_refresh_token(identity=str(user.id))
+
+        return {
+            "user": user.to_dict(),
+            "access_token": access_token,
+            "refresh_token": refresh_token,
+        }, 200
 
 
 api.add_resource(UserList, "/")

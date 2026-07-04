@@ -4,6 +4,17 @@ verify_ssl = true
 name = "pypi"
 
 [packages]
+flask = "*"
+flask-sqlalchemy = "*"
+flask-migrate = "*"
+flask-cors = "*"
+python-dotenv = "*"
+sqlalchemy-serializer = "*"
+flask-restful = "*"
+psycopg2-binary = "*"
+flask-bcrypt = "*"
+flask-jwt-extended = "*"
+cloudinary = "*"
 
 [dev-packages]
 

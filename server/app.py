@@ -1,5 +1,6 @@
 # server/app.py
 from config import Config
+from controllers.auth_controller import auth_bp
 
 # Import blueprints
 from controllers.user_controller import user_bp
@@ -23,6 +24,7 @@ def create_app():
 
     # Register blueprints
     app.register_blueprint(user_bp)
+    app.register_blueprint(auth_bp)
 
     return app
 

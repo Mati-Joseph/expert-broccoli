@@ -4,10 +4,11 @@ from controllers.auth_controller import auth_bp
 
 # Import blueprints
 from controllers.user_controller import user_bp
-from flask import Flask
+from flask import Flask, jsonify
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from models import db
+from utils.errors import APIError
 
 
 def create_app():
@@ -25,6 +26,23 @@ def create_app():
     # Register blueprints
     app.register_blueprint(user_bp)
     app.register_blueprint(auth_bp)
+
+    #  Central error handlers
+    @app.errorhandler(APIError)
+    def handle_api_error(e):
+        return jsonify({"error": e.message, "status": e.status_code}), e.status_code
+
+    @app.errorhandler(404)
+    def handle_404(e):
+        return jsonify({"error": "route not found", "status": 404}), 404
+
+    @app.errorhandler(405)
+    def handle_405(e):
+        return jsonify({"error": "method not allowed", "status": 405}), 405
+
+    @app.errorhandler(500)
+    def handle_500(e):
+        return jsonify({"error": "internal server error", "status": 500}), 500
 
     return app
 

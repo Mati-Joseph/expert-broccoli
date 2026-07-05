@@ -7,6 +7,7 @@ from flask_jwt_extended import (
 )
 from flask_restful import Api, Resource
 from models.user import User as UserModel
+from utils.errors import NotFound
 
 auth_bp = Blueprint("auth", __name__, url_prefix="/auth")
 api = Api(auth_bp)
@@ -19,7 +20,7 @@ class Me(Resource):
         user = UserModel.query.get(user_id)
 
         if not user:
-            return {"error": "user not found"}, 404
+            raise NotFound("user not found")
         return user.to_dict(), 200
 
 

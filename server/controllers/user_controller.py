@@ -21,6 +21,27 @@ login_schema = LoginSchema()
 class UserList(Resource):
     @jwt_required()
     def get(self):
+        """
+        Get all users (paginated)
+        ---
+        security:
+          - Bearer: []
+        parameters:
+          - name: page
+            in: query
+            type: integer
+            default: 1
+          - name: per_page
+            in: query
+            type: integer
+            default: 10
+        responses:
+          200:
+            description: List of users
+          401:
+            description: Missing or invalid token
+        """
+
         page = request.args.get("page", 1, type=int)  # ← default page 1
         per_page = request.args.get("per_page", 10, type=int)  # ← default 10 per page
 
@@ -45,6 +66,25 @@ class UserList(Resource):
 
 
 class UserByID(Resource):
+    """
+    Get a single user by ID
+    ---
+    security:
+      - Bearer: []
+    parameters:
+      - name: id
+        in: path
+        type: integer
+        required: true
+    responses:
+      200:
+        description: User object
+      404:
+        description: User not found
+      401:
+        description: Missing or invalid token
+    """
+
     @jwt_required()
     def get(self, id):
         user = UserModel.query.get(id)
@@ -56,6 +96,37 @@ class UserByID(Resource):
 class Register(Resource):
 
     decorators = [limiter.limit("5 per minute")]
+
+    """
+        Register a new user
+        ---
+        consumes:
+          - multipart/form-data
+        parameters:
+          - name: name
+            in: formData
+            type: string
+            required: true
+          - name: email
+            in: formData
+            type: string
+            required: true
+          - name: password
+            in: formData
+            type: string
+            required: true
+          - name: image
+            in: formData
+            type: file
+            required: false
+        responses:
+          201:
+            description: User created + tokens returned
+          400:
+            description: Missing or invalid fields
+          409:
+            description: Email already registered
+        """
 
     def post(self):
         # validate first
@@ -102,6 +173,29 @@ class Login(Resource):
     decorators = [limiter.limit("10 per minute")]
 
     def post(self):
+        """
+        Login with email and password
+        ---
+        consumes:
+          - multipart/form-data
+        parameters:
+          - name: email
+            in: formData
+            type: string
+            required: true
+          - name: password
+            in: formData
+            type: string
+            required: true
+        responses:
+          200:
+            description: Login successful + tokens returned
+          400:
+            description: Missing fields
+          401:
+            description: Invalid credentials
+        """
+
         data = validate_data(
             login_schema,
             {

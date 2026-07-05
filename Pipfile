@@ -17,6 +17,8 @@ flask-jwt-extended = "*"
 cloudinary = "*"
 marshmallow = "*"
 flask-limiter = "*"
+flask-smorest = "*"
+flasgger = "*"
 
 [dev-packages]
 

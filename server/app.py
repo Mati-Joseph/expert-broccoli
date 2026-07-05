@@ -4,13 +4,14 @@ from controllers.auth_controller import auth_bp
 
 # Import blueprints
 from controllers.user_controller import user_bp
+from flasgger import Swagger
 from flask import Flask, jsonify
 from flask_cors import CORS
 from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from models import db
 from utils.errors import APIError
-from utils.limiter import limiter  # ← ADD import
+from utils.limiter import limiter
 
 
 def create_app():
@@ -24,15 +25,24 @@ def create_app():
     CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}})
     limiter.init_app(app)
 
-    # Limiter(
-    #     get_remote_address,
-    #     app=app,
-    #     default_limits=["200 per day", "50 per hour"],
-    #     storage_uri="memory://",
-    #     #  storage_uri="memory://" stores rate limit counters in memory — fine for
-    #     # development. In production you'd switch to Redis:
-    #     # storage_uri="redis://localhost:6379".
-    # )
+    Swagger(
+        app,
+        template={
+            "info": {
+                "title": "Flask MVC API",
+                "description": "API documentation for Flask MVC template",
+                "version": "1.0.0",
+            },
+            "securityDefinitions": {
+                "Bearer": {
+                    "type": "apiKey",
+                    "name": "Authorization",
+                    "in": "header",
+                    "description": "JWT token. Format: Bearer <token>",
+                }
+            },
+        },
+    )
 
     with app.app_context():
         from models import user  # noqa : F401

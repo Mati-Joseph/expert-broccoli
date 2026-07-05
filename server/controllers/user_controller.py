@@ -20,8 +20,27 @@ login_schema = LoginSchema()
 class UserList(Resource):
     @jwt_required()
     def get(self):
-        users = [user.to_dict() for user in UserModel.query.all()]
-        return users, 200
+        page = request.args.get("page", 1, type=int)  # ← default page 1
+        per_page = request.args.get("per_page", 10, type=int)  # ← default 10 per page
+
+        paginated = UserModel.query.paginate(
+            page=page,
+            per_page=per_page,
+            error_out=False,  # ← returns empty list instead of 404 on out-of-range page
+        )
+
+        # users = [user.to_dict() for user in UserModel.query.all()]
+        return {
+            "users": [u.to_dict() for u in paginated.items],
+            "pagination": {
+                "page": paginated.page,
+                "per_page": paginated.per_page,
+                "total": paginated.total,
+                "pages": paginated.pages,
+                "has_next": paginated.has_next,
+                "has_prev": paginated.has_prev,
+            },
+        }, 200
 
 
 class UserByID(Resource):

@@ -5,6 +5,7 @@ from flask_restful import Api, Resource
 from models import db
 from models.user import User as UserModel
 from utils.cloudinary_helper import upload_image
+from utils.errors import BadRequest, Conflict, NotFound, Unauthorized
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
 api = Api(user_bp)
@@ -25,7 +26,7 @@ class UserByID(Resource):
         user = UserModel.query.get(id)
 
         if not user:
-            return {"Error !: user not found."}, 404
+            raise NotFound("User not found.")
         return user.to_dict(), 200
 
 
@@ -38,10 +39,10 @@ class Register(Resource):
         file = request.files.get("image")
 
         if not name or not email or not password:
-            return {"error": "name, email and password required"}, 400
+            raise BadRequest("Email and password required.")
 
         if UserModel.query.filter_by(email=email).first():
-            return {"error": "email already registered "}, 409
+            raise Conflict("Email already registered.")
 
         password_hash = bcrypt.generate_password_hash(password).decode("utf-8")
 
@@ -71,12 +72,12 @@ class Login(Resource):
         password = request.form.get("password")
 
         if not email or not password:
-            return {"error": "email and password required"}, 400
+            raise BadRequest("email and password are required")
 
         user = UserModel.query.filter_by(email=email).first()
 
         if not user or not bcrypt.check_password_hash(user.password_hash, password):
-            return {"error": "invalid credentials"}, 401
+            raise Unauthorized("invalid credentials")
 
         access_token = create_access_token(identity=str(user.id))
         refresh_token = create_refresh_token(identity=str(user.id))

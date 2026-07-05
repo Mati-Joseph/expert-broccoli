@@ -10,6 +10,7 @@ from flask_jwt_extended import JWTManager
 from flask_migrate import Migrate
 from models import db
 from utils.errors import APIError
+from utils.limiter import limiter  # ← ADD import
 
 
 def create_app():
@@ -21,6 +22,17 @@ def create_app():
     Migrate(app, db)
     JWTManager(app)
     CORS(app, resources={r"/*": {"origins": "http://localhost:5173"}})
+    limiter.init_app(app)
+
+    # Limiter(
+    #     get_remote_address,
+    #     app=app,
+    #     default_limits=["200 per day", "50 per hour"],
+    #     storage_uri="memory://",
+    #     #  storage_uri="memory://" stores rate limit counters in memory — fine for
+    #     # development. In production you'd switch to Redis:
+    #     # storage_uri="redis://localhost:6379".
+    # )
 
     with app.app_context():
         from models import user  # noqa : F401

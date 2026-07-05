@@ -7,6 +7,7 @@ from models import db
 from models.user import User as UserModel
 from utils.cloudinary_helper import upload_image
 from utils.errors import Conflict, NotFound, Unauthorized
+from utils.limiter import limiter
 from utils.validators import LoginSchema, RegistrationSchema, validate_data
 
 user_bp = Blueprint("users", __name__, url_prefix="/users")
@@ -53,6 +54,9 @@ class UserByID(Resource):
 
 
 class Register(Resource):
+
+    decorators = [limiter.limit("5 per minute")]
+
     def post(self):
         # validate first
         data = validate_data(
@@ -95,6 +99,8 @@ class Register(Resource):
 
 
 class Login(Resource):
+    decorators = [limiter.limit("10 per minute")]
+
     def post(self):
         data = validate_data(
             login_schema,

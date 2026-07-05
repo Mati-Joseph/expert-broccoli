@@ -16,6 +16,7 @@ flask-bcrypt = "*"
 flask-jwt-extended = "*"
 cloudinary = "*"
 marshmallow = "*"
+flask-limiter = "*"
 
 [dev-packages]
 
